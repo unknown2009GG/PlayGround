@@ -36,13 +36,19 @@ groundGeo.rotateX(-Math.PI / 2);
 const groundPos = groundGeo.attributes.position;
 for (let i=0;i<groundPos.count;i++) {
  const x=groundPos.getX(i), z=groundPos.getZ(i);
- groundPos.setY(i, -.2 + Math.sin(x*.021+z*.008)*.65 + Math.sin(z*.035)*.45 + Math.cos(x*.047)*.2);
+ groundPos.setY(i, groundY(x,z));
 }
 groundGeo.computeVertexNormals();
 const ground = new THREE.Mesh(groundGeo, grassMat); ground.receiveShadow=true; scene.add(ground);
 
 function routeX(z) { return Math.sin(z*.009)*8 + Math.sin(z*.021+1.4)*2.3 + Math.sin(z*.003)*4; }
-function groundY(x,z) { return -.15 + Math.sin(x*.021+z*.008)*.65 + Math.sin(z*.035)*.45 + Math.cos(x*.047)*.2; }
+function groundY(x,z) {
+ const base=-.15+Math.sin(x*.021+z*.008)*.65+Math.sin(z*.035)*.45+Math.cos(x*.047)*.2;
+ const acrossRoad=x-routeX(z), roadInfluence=Math.exp(-Math.pow(acrossRoad/5.4,2));
+ const roundedBumps=Math.pow(Math.max(0,Math.cos(z*.24+.7*Math.sin(z*.037))),8)*.28;
+ const washboard=.035*Math.sin(z*.63+Math.sin(z*.08));
+ return base+roadInfluence*(roundedBumps+washboard);
+}
 function ribbon(width, offset, material, yOffset) {
  const positions=[], indices=[]; const samples=440;
  for(let i=0;i<=samples;i++) {
@@ -129,10 +135,19 @@ function resize(){const w=host.clientWidth,h=host.clientHeight;renderer.setSize(
 window.addEventListener('resize',resize);resize();
 function update(dt,now){dt=Math.min(dt,.04);const power=gear==='awd'?2:1,forward=keys.forward&&!keys.brake,reverse=keys.reverse&&!keys.brake,targetSpeed=forward?23:reverse?-10:0,response=keys.brake?6:(forward||reverse?1.15*power:.22);speed+=(targetSpeed-speed)*Math.min(1,dt*response);if(!forward&&!reverse&&!keys.brake)speed*=Math.exp(-.12*dt);distance+=speed*dt;
  steer+=(steerTarget-steer)*Math.min(1,dt*10);lane+=steer*speed*dt*.16;lane=THREE.MathUtils.clamp(lane,-2.45,2.45);
- const z=-distance, roadX=routeX(z), x=roadX+lane, y=groundY(x,z);
- truck.position.set(x,y+.02+Math.abs(Math.sin(now*.013))*Math.min(.07,speed*.002),z);
- const routeHeading=Math.atan2(routeX(z+.3)-routeX(z-.3),.6),steeringAuthority=.16+Math.min(Math.abs(speed)/16,.32);truck.rotation.y=routeHeading-steer*steeringAuthority;
- chassis.rotation.z=THREE.MathUtils.clamp(-steer*.035,-.045,.045);chassis.rotation.x=Math.sin(now*.006)*.012+speed*.0003;
+ const z=-distance, roadX=routeX(z), x=roadX+lane;
+ const routeHeading=Math.atan2(routeX(z+.3)-routeX(z-.3),.6),steeringAuthority=.16+Math.min(Math.abs(speed)/16,.32),heading=routeHeading-steer*steeringAuthority;
+ truck.rotation.y=heading;
+ const wheelHeights={front:[],rear:[],left:[],right:[]};
+ for(const side of [-1,1])for(const axle of [-1.12,1.2]){
+  const wx=x+side*1.12*Math.cos(heading)+axle*Math.sin(heading),wz=z-side*1.12*Math.sin(heading)+axle*Math.cos(heading),height=groundY(wx,wz);
+  (axle<0?wheelHeights.front:wheelHeights.rear).push(height);(side<0?wheelHeights.left:wheelHeights.right).push(height);
+ }
+ const avg=values=>values.reduce((sum,value)=>sum+value,0)/values.length;
+ const frontHeight=avg(wheelHeights.front),rearHeight=avg(wheelHeights.rear),leftHeight=avg(wheelHeights.left),rightHeight=avg(wheelHeights.right);
+ truck.position.set(x,(frontHeight+rearHeight)/2+.02+Math.abs(Math.sin(now*.013))*Math.min(.035,Math.abs(speed)*.001),z);
+ chassis.rotation.x=THREE.MathUtils.clamp(Math.atan2(frontHeight-rearHeight,2.32)+speed*.0003,-.2,.2);
+ chassis.rotation.z=THREE.MathUtils.clamp(Math.atan2(rightHeight-leftHeight,2.24)-steer*.035,-.18,.18);
  wheelPivots.forEach(({pivot,front})=>{if(front)pivot.rotation.y=-steer*.32;pivot.rotation.x=(pivot.rotation.x+speed*dt*1.1)%(Math.PI*2)});
  const camOffset=new THREE.Vector3(0,4.6,10.8).applyAxisAngle(new THREE.Vector3(0,1,0),truck.rotation.y);
  const desired=truck.position.clone().add(camOffset);camera.position.lerp(desired,1-Math.exp(-dt*3.2));const look=truck.position.clone().add(new THREE.Vector3(0,1.3,-9).applyAxisAngle(new THREE.Vector3(0,1,0),truck.rotation.y));camera.lookAt(look);
