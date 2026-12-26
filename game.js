@@ -100,10 +100,11 @@ box(chassis,2.22,.19,.24,'#526350',0,.62,1.78,.06);
 for(const side of [-1,1]){const lamp=new THREE.Mesh(new THREE.SphereGeometry(.14,10,8),mat('#fff0c2'));lamp.position.set(side*.83,1.04,-1.72);chassis.add(lamp)}
 const wheelPivots=[];
 for(const x of [-1.12,1.12])for(const z of [-1.12,1.2]){
- const pivot=new THREE.Group();pivot.position.set(x,.53,z);chassis.add(pivot);wheelPivots.push({pivot,front:z<0});
- const tire=new THREE.Mesh(new THREE.CylinderGeometry(.47,.47,.34,18),mat('#303d37'));tire.rotation.z=Math.PI/2;tire.castShadow=true;pivot.add(tire);
- const hub=new THREE.Mesh(new THREE.CylinderGeometry(.245,.245,.355,12),mat('#8b9a7d'));hub.rotation.z=Math.PI/2;pivot.add(hub);
- const cap=new THREE.Mesh(new THREE.CylinderGeometry(.105,.105,.37,12),mat('#ead8ad'));cap.rotation.z=Math.PI/2;pivot.add(cap);
+ const pivot=new THREE.Group();pivot.position.set(x,.53,z);chassis.add(pivot);
+ const spin=new THREE.Group();pivot.add(spin);wheelPivots.push({pivot,spin,front:z<0});
+ const tire=new THREE.Mesh(new THREE.CylinderGeometry(.47,.47,.34,18),mat('#303d37'));tire.rotation.z=Math.PI/2;tire.castShadow=true;spin.add(tire);
+ const hub=new THREE.Mesh(new THREE.CylinderGeometry(.245,.245,.355,12),mat('#8b9a7d'));hub.rotation.z=Math.PI/2;spin.add(hub);
+ const cap=new THREE.Mesh(new THREE.CylinderGeometry(.105,.105,.37,12),mat('#ead8ad'));cap.rotation.z=Math.PI/2;spin.add(cap);
 }
 const pickupMat=mat('#f5d785');const pickups=[];
 for(let z=-27;z>-710;z-=47){const group=new THREE.Group(),x=routeX(z);const halo=new THREE.Mesh(new THREE.TorusGeometry(.45,.06,8,22),mat('#f8e7af'));halo.position.y=.94;group.add(halo);const flower=new THREE.Mesh(new THREE.SphereGeometry(.3,10,8),pickupMat);flower.position.y=.94;group.add(flower);group.position.set(x,groundY(x,z),z);scene.add(group);pickups.push({group,z,taken:false});}
