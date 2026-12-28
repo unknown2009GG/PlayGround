@@ -93,16 +93,45 @@ const chassis = new THREE.Group(); truck.add(chassis);
 function box(parent,w,h,d,color,x,y,z,r=.12){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
 box(chassis,2.0,.48,3.45,'#536e58',0,.64,0,.16);
 box(chassis,2.16,.75,2.14,'#d68058',0,1.08,.47,.2);
-box(chassis,1.78,1.02,1.52,'#dc8961',0,1.65,-.88,.16);
-// windscreen, side windows, tan canvas roof, lamp and bumper details
-box(chassis,1.61,.64,.065,'#a9d5cd',0,1.68,-1.655,.045);
+// Lower cab body leaves real window openings above the doors.
+box(chassis,1.78,.42,1.52,'#dc8961',0,1.35,-.88,.12);
 for(const side of [-1,1]){
- box(chassis,.055,.51,.68,'#a9d5cd',side*.905,1.69,-.91,.035);
- box(chassis,.075,.08,.85,'#f1d09a',side*1.09,1.1,-.85,.035);
+ box(chassis,.15,.68,.16,'#dc8961',side*.82,1.81,-1.56,.045);
+ box(chassis,.15,.68,.16,'#dc8961',side*.82,1.81,-.2,.045);
 }
-box(chassis,1.86,.14,.32,'#698469',0,2.2,-.73,.08);
+// Glass, window seals, and the tan beltline trim add layered depth to the cab.
+const glassMat=new THREE.MeshStandardMaterial({color:'#a9d5cd',roughness:.2,metalness:.08,transparent:true,opacity:.58,depthWrite:false});
+const windshield=box(chassis,1.61,.64,.065,'#a9d5cd',0,1.68,-1.655,.045);windshield.material=glassMat;
+for(const side of [-1,1]){
+ const sideGlass=box(chassis,.055,.51,1.1,'#a9d5cd',side*.905,1.69,-.91,.035);sideGlass.material=glassMat;
+ box(chassis,.075,.08,.85,'#f1d09a',side*1.09,1.1,-.85,.035);
+ // Door seam, recessed-looking handle, and a short running board.
+ box(chassis,.018,.5,.025,'#a95f47',side*1.096,1.34,-.15,.008);
+ box(chassis,.035,.045,.16,'#f0d7ad',side*1.105,1.43,-.62,.015);
+ box(chassis,.16,.09,.92,'#586653',side*1.12,.73,.02,.035);
+}
+// Simple visible cabin furnishings give the glazed cab a sense of scale.
+const seatMat=mat('#596a58'),dashMat=mat('#536355'),interiorMat=mat('#414d43');
+box(chassis,1.35,.16,.24,dashMat,0,1.43,-1.34,.04);
+for(const x of [-.4,.4]){
+ box(chassis,.44,.12,.38,seatMat,x,1.48,-.77,.07);
+ box(chassis,.44,.48,.15,seatMat,x,1.72,-.62,.07);
+}
+const steeringWheel=new THREE.Mesh(new THREE.TorusGeometry(.16,.025,8,20),interiorMat);steeringWheel.position.set(-.42,1.61,-1.34);chassis.add(steeringWheel);
+box(chassis,.04,.04,.2,interiorMat,-.42,1.59,-1.23,.02);
+box(chassis,1.9,.15,1.48,'#698469',0,2.15,-.88,.08);
 box(chassis,2.28,.2,.25,'#556552',0,.68,-1.91,.06);
 box(chassis,2.22,.19,.24,'#526350',0,.62,1.78,.06);
+// Tailgate panel, latch, plate, and warm little rear lamps face the trailing camera.
+box(chassis,1.62,.43,.025,'#cc805c',0,1.08,1.558,.03);
+box(chassis,2.02,.025,.035,'#b96f52',0,1.43,1.56,.01);
+box(chassis,.24,.055,.04,'#f1d09a',0,1.34,1.58,.015);
+box(chassis,.44,.15,.035,'#e5d7b6',0,.88,1.58,.02);
+box(chassis,.27,.025,.04,'#66776a',0,.88,1.60,.01);
+for(const side of [-1,1]){
+ box(chassis,.12,.27,.04,'#9b6150',side*.94,1.08,1.57,.025);
+ box(chassis,.07,.12,.045,'#e2a06c',side*.94,1.08,1.60,.02);
+}
 // A simple slatted grille, tiny amber markers, and useful little side mirrors.
 box(chassis,.72,.28,.045,'#66776a',0,.98,-1.704,.035);
 for(let i=-2;i<=2;i++)box(chassis,.035,.2,.035,'#d7c9a7',i*.13,.98,-1.738,.012);
@@ -116,13 +145,38 @@ for(const side of [-1,1]){
 // A slim roof rack adds a practical trail-ready touch without changing the silhouette.
 for(const side of [-1,1])box(chassis,.07,.08,1.12,'#586653',side*.67,2.27,-.78,.025);
 for(const z of [-1.29,-.27])box(chassis,1.4,.07,.07,'#586653',0,2.27,z,.025);
+// A strapped canvas bedroll and a small trail crate give the pickup a lived-in purpose.
+const canvasMat=mat('#d1b987'),strapMat=mat('#786b4f');
+const bedroll=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,1.15,12),canvasMat);bedroll.rotation.z=Math.PI/2;bedroll.position.set(0,1.66,.68);bedroll.castShadow=true;chassis.add(bedroll);
+for(const x of [-.32,.32]){const strap=new THREE.Mesh(new THREE.CylinderGeometry(.207,.207,.045,12),strapMat);strap.rotation.z=Math.PI/2;strap.position.set(x,1.66,.68);chassis.add(strap)}
+box(chassis,.42,.4,.45,'#8a7757',-.58,1.66,1.05,.06);
+box(chassis,.44,.045,.06,'#d0b98e',-.58,1.68,.82,.02);
+// Raised wheel-arch flares sit just outside the tires and catch soft highlights.
+const flareMat=mat('#b96f52');
+for(const side of [-1,1])for(const z of [-1.12,1.2]){
+ const flare=new THREE.Mesh(new THREE.TorusGeometry(.53,.07,8,24,Math.PI),flareMat);
+ flare.rotation.y=Math.PI/2;flare.position.set(side*1.2,.53,z);flare.castShadow=true;chassis.add(flare);
+}
 const wheelPivots=[];
+const tireMat=mat('#303d37'),treadMat=mat('#465249'),rimMat=new THREE.MeshStandardMaterial({color:'#a9ad91',roughness:.48,metalness:.38}),boltMat=mat('#e4d6b7');
+const treadGeo=new THREE.BoxGeometry(.22,.045,.085),rimGeo=new THREE.TorusGeometry(.19,.025,6,18),boltGeo=new THREE.SphereGeometry(.025,7,6);
 for(const x of [-1.12,1.12])for(const z of [-1.12,1.2]){
  const pivot=new THREE.Group();pivot.position.set(x,.53,z);chassis.add(pivot);
  const spin=new THREE.Group();pivot.add(spin);wheelPivots.push({pivot,spin,front:z<0});
- const tire=new THREE.Mesh(new THREE.CylinderGeometry(.47,.47,.34,18),mat('#303d37'));tire.rotation.z=Math.PI/2;tire.castShadow=true;spin.add(tire);
- const hub=new THREE.Mesh(new THREE.CylinderGeometry(.245,.245,.355,12),mat('#8b9a7d'));hub.rotation.z=Math.PI/2;spin.add(hub);
+ const tire=new THREE.Mesh(new THREE.CylinderGeometry(.47,.47,.34,18),tireMat);tire.rotation.z=Math.PI/2;tire.castShadow=true;spin.add(tire);
+ // Chunky individual tread lugs make the tires read as rubber rather than smooth cylinders.
+ for(let i=0;i<14;i++){
+  const a=i/14*Math.PI*2,lug=new THREE.Mesh(treadGeo,treadMat);
+  lug.position.set(0,.472*Math.cos(a),.472*Math.sin(a));lug.rotation.x=a;lug.castShadow=true;spin.add(lug);
+ }
+ const hub=new THREE.Mesh(new THREE.CylinderGeometry(.245,.245,.355,12),rimMat);hub.rotation.z=Math.PI/2;spin.add(hub);
  const cap=new THREE.Mesh(new THREE.CylinderGeometry(.105,.105,.37,12),mat('#ead8ad'));cap.rotation.z=Math.PI/2;spin.add(cap);
+ for(const side of [-1,1]){
+  const ring=new THREE.Mesh(rimGeo,rimMat);ring.rotation.y=Math.PI/2;ring.position.x=side*.185;spin.add(ring);
+  for(let i=0;i<5;i++){
+   const a=i/5*Math.PI*2,bolt=new THREE.Mesh(boltGeo,boltMat);bolt.position.set(side*.2,.14*Math.cos(a),.14*Math.sin(a));spin.add(bolt);
+  }
+ }
 }
 const pickupMat=mat('#f5d785');const pickups=[];
 for(let z=-27;z>-710;z-=47){const group=new THREE.Group(),x=routeX(z);const halo=new THREE.Mesh(new THREE.TorusGeometry(.45,.06,8,22),mat('#f8e7af'));halo.position.y=.94;group.add(halo);const flower=new THREE.Mesh(new THREE.SphereGeometry(.3,10,8),pickupMat);flower.position.y=.94;group.add(flower);group.position.set(x,groundY(x,z),z);scene.add(group);pickups.push({group,z,taken:false});}
