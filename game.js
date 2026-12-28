@@ -80,6 +80,12 @@ function addPine(x,y,z,s){
 for(let z=90;z>-720;z-=8){for(const side of [-1,1]){if(random()>.28){const x=routeX(z)+side*(7+random()*25);addPine(x,groundY(x,z),z,.65+random()*1.15)}}}
 // Small windflowers animate gently along the verge.
 for(let i=0;i<230;i++){const z=95-random()*760,side=random()<.5?-1:1,x=routeX(z)+side*(5+random()*16);const stem=new THREE.Mesh(new THREE.CylinderGeometry(.018,.028,.42,4),mat('#718b5d'));stem.position.set(x,groundY(x,z)+.2,z);scene.add(stem);const bloom=new THREE.Mesh(new THREE.SphereGeometry(.105,7,6),flowerMats[i%3]);bloom.position.set(x,groundY(x,z)+.44,z);scene.add(bloom)}
+// A few softly rounded stones break up the grass along the trail shoulders.
+const stoneGeo=new THREE.DodecahedronGeometry(.42,0),stoneMats=['#9d9985','#aaa58e','#8d9783'].map(c=>mat(c));
+for(let i=0;i<76;i++){
+ const z=90-random()*760,side=random()<.5?-1:1,x=routeX(z)+side*(4.8+random()*9),stone=new THREE.Mesh(stoneGeo,stoneMats[i%stoneMats.length]);
+ stone.position.set(x,groundY(x,z)+.12,z);stone.scale.set(.55+random()*.8,.32+random()*.48,.6+random()*.9);stone.rotation.set(random()*.45,random()*Math.PI,random()*.35);stone.receiveShadow=true;scene.add(stone);
+}
 
 // The little orange 4x4, assembled from simple rounded, toy-like parts.
 const truck = new THREE.Group(); scene.add(truck);
@@ -97,7 +103,19 @@ for(const side of [-1,1]){
 box(chassis,1.86,.14,.32,'#698469',0,2.2,-.73,.08);
 box(chassis,2.28,.2,.25,'#556552',0,.68,-1.91,.06);
 box(chassis,2.22,.19,.24,'#526350',0,.62,1.78,.06);
-for(const side of [-1,1]){const lamp=new THREE.Mesh(new THREE.SphereGeometry(.14,10,8),mat('#fff0c2'));lamp.position.set(side*.83,1.04,-1.72);chassis.add(lamp)}
+// A simple slatted grille, tiny amber markers, and useful little side mirrors.
+box(chassis,.72,.28,.045,'#66776a',0,.98,-1.704,.035);
+for(let i=-2;i<=2;i++)box(chassis,.035,.2,.035,'#d7c9a7',i*.13,.98,-1.738,.012);
+for(const side of [-1,1]){
+ const lamp=new THREE.Mesh(new THREE.SphereGeometry(.14,10,8),mat('#fff0c2'));lamp.position.set(side*.83,1.04,-1.72);chassis.add(lamp);
+ const marker=new THREE.Mesh(new THREE.SphereGeometry(.055,8,6),mat('#e9b875'));marker.position.set(side*1.04,1.08,-1.58);chassis.add(marker);
+ box(chassis,.12,.19,.09,'#526350',side*1.08,1.81,-.78,.035);
+ box(chassis,.055,.12,.2,'#536e58',side*1.04,1.9,-.91,.025);
+ box(chassis,.07,.045,.18,'#ead8ad',side*1.01,1.39,-.9,.02);
+}
+// A slim roof rack adds a practical trail-ready touch without changing the silhouette.
+for(const side of [-1,1])box(chassis,.07,.08,1.12,'#586653',side*.67,2.27,-.78,.025);
+for(const z of [-1.29,-.27])box(chassis,1.4,.07,.07,'#586653',0,2.27,z,.025);
 const wheelPivots=[];
 for(const x of [-1.12,1.12])for(const z of [-1.12,1.2]){
  const pivot=new THREE.Group();pivot.position.set(x,.53,z);chassis.add(pivot);
@@ -149,7 +167,10 @@ function update(dt,now){dt=Math.min(dt,.04);const power=gear==='awd'?2:1,forward
  truck.position.set(x,(frontHeight+rearHeight)/2+.02+Math.abs(Math.sin(now*.013))*Math.min(.035,Math.abs(speed)*.001),z);
  chassis.rotation.x=THREE.MathUtils.clamp(Math.atan2(frontHeight-rearHeight,2.32)+speed*.0003,-.2,.2);
  chassis.rotation.z=THREE.MathUtils.clamp(Math.atan2(rightHeight-leftHeight,2.24)-steer*.035,-.18,.18);
- wheelPivots.forEach(({pivot,front})=>{if(front)pivot.rotation.y=-steer*.32;pivot.rotation.x=(pivot.rotation.x+speed*dt*1.1)%(Math.PI*2)});
+ wheelPivots.forEach(({pivot,spin,front})=>{
+   pivot.rotation.y=front?-steer*.32:0;
+   spin.rotation.x=(spin.rotation.x+speed*dt/.47)%(Math.PI*2);
+  });
  const camOffset=new THREE.Vector3(0,4.6,10.8).applyAxisAngle(new THREE.Vector3(0,1,0),truck.rotation.y);
  const desired=truck.position.clone().add(camOffset);camera.position.lerp(desired,1-Math.exp(-dt*3.2));const look=truck.position.clone().add(new THREE.Vector3(0,1.3,-9).applyAxisAngle(new THREE.Vector3(0,1,0),truck.rotation.y));camera.lookAt(look);
  pickups.forEach(p=>{if(!p.taken&&Math.abs(p.z-z)<2.1&&Math.abs(routeX(p.z)-x)<3){p.taken=true;p.group.visible=false;found++;$('#found').textContent=found;$('#toast').classList.add('show');setTimeout(()=>$('#toast').classList.remove('show'),1400)}if(p.group.visible)p.group.position.y=groundY(routeX(p.z),p.z)+.9+Math.sin(now*.002+p.z)*.12});
