@@ -21,6 +21,10 @@
  .toast,.center-message{top:60px;left:14px;max-width:min(330px,calc(100vw - 28px))}.center-message{padding:12px 16px}.center-message h2{font-size:16px}
 }
 /* Familiar driving-game HUD: compact dark glass panels, bright status accents, clear controls. */
+.minimap{position:absolute;z-index:5;right:18px;bottom:20px;width:170px;height:170px;border:1px solid #ffffff35;border-radius:22px;background:#19352de8;box-shadow:0 10px 28px #172b2540;overflow:hidden;backdrop-filter:blur(12px)}
+.minimap canvas{width:100%;height:100%;display:block}.map-compass{position:absolute;left:50%;top:7px;transform:translateX(-50%);font-size:9px;font-weight:900;color:#f6d58d;letter-spacing:1px}
+@media(max-width:720px){.minimap{right:12px;bottom:82px;width:112px;height:112px;border-radius:16px}}
+@media (orientation:landscape) and (max-height:500px) and (pointer:coarse){.minimap{right:12px;bottom:70px;width:92px;height:92px;border-radius:14px}}
 :root{--ink:#f7f4e8;--muted:#c0cdbd;--cream:#fffaf0;--leaf:#487a62;--sun:#f6c773}
 .topbar{inset:16px 18px auto;align-items:flex-start}
 .brand{gap:10px;padding:8px 13px 8px 8px;border:1px solid #ffffff24;border-radius:17px;background:#19352de8;color:#fffaf0;box-shadow:0 8px 24px #172b2540;backdrop-filter:blur(12px)}
@@ -60,6 +64,7 @@
 <div class="progress"><span id="progress"></span></div>
 <section class="gear-panel" aria-label="Choose drivetrain"><p class="eyebrow">🌿 Pick your drive</p><div class="gear-options"><button class="gear-btn" data-gear="fwd"><span>↟</span>FWD</button><button class="gear-btn active" data-gear="rwd"><span>↡</span>RWD</button><button class="gear-btn" data-gear="awd"><span>✳</span>AWD</button></div><p class="gear-note" id="gearNote"><b>Rear wheel drive</b> · power to the back wheels.</p></section>
 <div class="landmark" id="landmark">THE QUIET MEADOW · 0 M</div>
+<div class="minimap" aria-label="World minimap"><canvas id="mapCanvas" width="180" height="180"></canvas><div class="map-compass">N</div></div>
 <div class="toast" id="toast">A little trail treasure! ✿</div><div class="center-message" id="message"><h2>You've found the lookout! 🌤️</h2><p>Keep wandering — the trail is yours.</p></div>
 <div class="bottom"><div class="hint"><strong>W / ↑</strong> forward · <strong>S / ↓</strong> reverse · <strong>Space</strong> brake · <strong>A / D</strong> steer</div><div class="right-tools"><button class="tool" id="reset" aria-label="Reset truck">↺</button></div></div>
 <div class="mobile-controls"><button class="drive-btn forward" data-drive="forward">▲<span>FORWARD</span></button><button class="drive-btn reverse" data-drive="reverse">▼<span>REVERSE</span></button><button class="drive-btn brake" data-drive="brake">■<span>BRAKE</span></button></div>
