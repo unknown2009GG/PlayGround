@@ -207,9 +207,19 @@ function reset(){keys.forward=keys.reverse=keys.brake=false;speed=0;distance=0;w
 $('#reset').addEventListener('click',reset);
 function resize(){const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
 window.addEventListener('resize',resize);resize();
-function update(dt,now){dt=Math.min(dt,.04);const power=gear==='awd'?2:1,forward=keys.forward&&!keys.brake,reverse=keys.reverse&&!keys.brake,targetSpeed=forward?23:reverse?-10:0,response=keys.brake?6:(forward||reverse?1.15*power:.22);speed+=(targetSpeed-speed)*Math.min(1,dt*response);if(!forward&&!reverse&&!keys.brake)speed*=Math.exp(-.12*dt);
- steer+=(steerTarget-steer)*Math.min(1,dt*10);
- heading-=steer*speed*dt*.018*(speed>=0?1:-1);
+function update(dt,now){dt=Math.min(dt,.04);
+ const forward=keys.forward&&!keys.brake,reverse=keys.reverse&&!keys.brake;
+ const grip=gear==='awd'?1.38:gear==='fwd'?1.12:.94;
+ if(keys.brake){const brakeRate=6.5;speed-=THREE.MathUtils.clamp(speed,-brakeRate*dt,brakeRate*dt);if(Math.abs(speed)<.12)speed=0}
+ else if(forward){const max=gear==='awd'?24:22,drive=forward&&speed<-.8?9:1.6*grip;speed+=THREE.MathUtils.clamp(max-speed,-drive*dt,drive*dt)}
+ else if(reverse){const reverseMax=-9,drive=reverse&&speed>.8?7:1.25*grip;speed+=THREE.MathUtils.clamp(reverseMax-speed,-drive*dt,drive*dt)}
+ else{speed*=Math.exp(-dt*(Math.abs(speed)>3?1.05:.42));if(Math.abs(speed)<.025)speed=0}
+ if(Math.sign(speed)!==0){const drag=.0003*Math.abs(speed)*speed;speed-=drag*dt}
+ steer+=(steerTarget-steer)*Math.min(1,dt*(steerTarget===0?7.5:5.5));
+ const speedRatio=THREE.MathUtils.clamp(Math.abs(speed)/9,0,1);
+ const steerRate=steer*(.78+.22*(1-speedRatio));
+ const yaw=steerRate*speed*dt*(speed>=0?1:-1)*.035/(1+.018*Math.abs(speed));
+ heading-=yaw;
  const dx=Math.sin(heading)*speed*dt,dz=-Math.cos(heading)*speed*dt;
  worldX=THREE.MathUtils.clamp(worldX+dx,-1250,1250);worldZ=THREE.MathUtils.clamp(worldZ+dz,-1250,1250);
  distance+=Math.abs(speed*dt);
@@ -222,15 +232,19 @@ function update(dt,now){dt=Math.min(dt,.04);const power=gear==='awd'?2:1,forward
  }
  const avg=values=>values.reduce((sum,value)=>sum+value,0)/values.length;
  const frontHeight=avg(wheelHeights.front),rearHeight=avg(wheelHeights.rear),leftHeight=avg(wheelHeights.left),rightHeight=avg(wheelHeights.right);
- truck.position.set(x,(frontHeight+rearHeight)/2+.02+Math.abs(Math.sin(now*.013))*Math.min(.035,Math.abs(speed)*.001),z);
- chassis.rotation.x=THREE.MathUtils.clamp(Math.atan2(frontHeight-rearHeight,2.32)+speed*.0003,-.2,.2);
- chassis.rotation.z=THREE.MathUtils.clamp(Math.atan2(rightHeight-leftHeight,2.24)-steer*.035,-.18,.18);
+ const rideHeight=(frontHeight+rearHeight)/2+.02;
+ truck.position.y+=(rideHeight-truck.position.y)*Math.min(1,dt*9);
+ truck.position.x=x;truck.position.z=z;
+ const pitch=Math.atan2(frontHeight-rearHeight,2.32);
+ chassis.rotation.x+=(THREE.MathUtils.clamp(pitch+speed*.00022,-.2,.2)-chassis.rotation.x)*Math.min(1,dt*7);
+ const roll=Math.atan2(rightHeight-leftHeight,2.24)-steer*.025;
+ chassis.rotation.z+=(THREE.MathUtils.clamp(roll,-.18,.18)-chassis.rotation.z)*Math.min(1,dt*8);
  wheelPivots.forEach(({pivot,spin,front})=>{
-   pivot.rotation.y=front?-steer*.32:0;
+   pivot.rotation.y+=( (front?-steer*.32:0)-pivot.rotation.y)*Math.min(1,dt*9);
    spin.rotation.x=(spin.rotation.x+speed*dt/.47)%(Math.PI*2);
   });
- const camOffset=new THREE.Vector3(0,4.6,10.8).applyAxisAngle(new THREE.Vector3(0,1,0),truck.rotation.y);
- const desired=truck.position.clone().add(camOffset);camera.position.lerp(desired,1-Math.exp(-dt*3.2));const look=truck.position.clone().add(new THREE.Vector3(0,1.3,-9).applyAxisAngle(new THREE.Vector3(0,1,0),truck.rotation.y));camera.lookAt(look);
+ const camOffset=new THREE.Vector3(0,4.6+Math.min(.22,Math.abs(speed)*.012),10.8).applyAxisAngle(new THREE.Vector3(0,1,0),truck.rotation.y);
+ const desired=truck.position.clone().add(camOffset);camera.position.lerp(desired,1-Math.exp(-dt*(keys.brake?5.5:3.6)));const look=truck.position.clone().add(new THREE.Vector3(0,1.3,-9).applyAxisAngle(new THREE.Vector3(0,1,0),truck.rotation.y));camera.lookAt(look);
  pickups.forEach(p=>{if(!p.taken&&Math.hypot(p.x-x,p.z-z)<3){p.taken=true;p.group.visible=false;found++;$('#found').textContent=found;$('#toast').classList.add('show');setTimeout(()=>$('#toast').classList.remove('show'),1400)}if(p.group.visible)p.group.position.y=groundY(p.x,p.z)+.9+Math.sin(now*.002+p.z)*.12});
  const km=Math.max(0,distance)/1000;$('#distance').textContent=km.toFixed(2);$('#progress').style.width=`${Math.min(100,found/pickups.length*100)}%`;const region=worldZ<-700?'NORTH PINES':worldZ>700?'SUNSET PASTURE':worldX<-500?'WEST LOOKOUT':worldX>500?'EAST MEADOW':'THE QUIET MEADOW';$('#landmark').textContent=`${region} · ${Math.round(Math.hypot(worldX,worldZ))} M`;if(found===pickups.length&&!$('#message').classList.contains('show'))$('#message').classList.add('show');
  drawMap();
