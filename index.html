@@ -20,6 +20,37 @@
  .landmark{left:14px;bottom:66px;font-size:8px}.hint,.right-tools{display:none}
  .toast,.center-message{top:60px;left:14px;max-width:min(330px,calc(100vw - 28px))}.center-message{padding:12px 16px}.center-message h2{font-size:16px}
 }
+/* Familiar driving-game HUD: compact dark glass panels, bright status accents, clear controls. */
+:root{--ink:#f7f4e8;--muted:#c0cdbd;--cream:#fffaf0;--leaf:#487a62;--sun:#f6c773}
+.topbar{inset:16px 18px auto;align-items:flex-start}
+.brand{gap:10px;padding:8px 13px 8px 8px;border:1px solid #ffffff24;border-radius:17px;background:#19352de8;color:#fffaf0;box-shadow:0 8px 24px #172b2540;backdrop-filter:blur(12px)}
+.brand-mark{width:42px;height:42px;border-radius:13px;background:#f3c874;box-shadow:none}
+.brand h1{font-size:17px;letter-spacing:-.3px}.brand p{color:#c1d2c3;font-size:10px}
+.stats{gap:7px}
+.stat{min-width:94px;padding:9px 13px;border:1px solid #ffffff24;border-radius:14px;background:#19352de8;color:#fffaf0;box-shadow:0 8px 24px #172b2540;backdrop-filter:blur(12px)}
+.stat label{color:#c3d0bb;letter-spacing:1px}.stat strong{font-size:18px}.stat small{color:#d9dfcf}
+.gear-panel{right:18px;top:99px;background:#19352de8;border:1px solid #ffffff24;border-radius:17px;color:#fffaf0;box-shadow:0 10px 28px #172b2540;backdrop-filter:blur(12px)}
+.eyebrow{color:#f3c874}.gear-btn{background:#ffffff18;color:#eaf0e4;border:1px solid #ffffff14;border-radius:10px}.gear-btn.active{background:#f0b968;color:#25382e;box-shadow:0 4px 12px #1119}.gear-note{color:#c1d2c3}.gear-note b{color:#fff1c8}
+.progress{top:26px;height:7px;background:#19352dc9;border:1px solid #ffffff26;box-shadow:0 3px 12px #172b2540}.progress span{background:linear-gradient(90deg,#f3c874,#ffe6a3)}
+.hint{background:#19352de8;border:1px solid #ffffff24;color:#d9e3d6;box-shadow:0 8px 24px #172b2540;backdrop-filter:blur(12px)}.hint strong{color:#f3c874}.tool{background:#19352de8;color:#fffaf0;border:1px solid #ffffff35}
+.landmark{left:18px;bottom:222px;display:inline-flex;align-items:center;padding:9px 12px;border:1px solid #ffffff2b;border-radius:12px;background:#19352de8;color:#fff5d8;text-shadow:none;letter-spacing:1px;box-shadow:0 6px 18px #172b2535;backdrop-filter:blur(10px)}
+.drive-btn{border:1px solid #ffffff55;box-shadow:0 8px 22px #172b2545;backdrop-filter:blur(10px)}.drive-btn.forward{background:#397c5d;color:#fff}.drive-btn.reverse{background:#19352de8;color:#fffaf0}.drive-btn.brake{background:#cf7958;color:#fff}.drive-btn:active{filter:brightness(1.12)}
+.steering{left:20px;bottom:82px;width:146px;height:146px;filter:drop-shadow(0 8px 12px #172b2550)}
+.toast,.center-message{background:#19352df2;color:#fffaf0;border:1px solid #ffffff2c;backdrop-filter:blur(12px)}.center-message p{color:#c1d2c3}
+@media(max-width:720px){
+ .topbar{inset:11px 12px auto}.brand{gap:8px;padding:6px 9px 6px 6px;border-radius:14px}.brand-mark{width:36px;height:36px;border-radius:11px}.brand h1{font-size:15px}.brand p{font-size:9px}
+ .stats{gap:5px}.stat{min-width:65px;padding:7px 8px;border-radius:12px}.stat label{font-size:7px}.stat strong{font-size:15px}.stat small{font-size:8px}
+ .progress{top:61px;width:30vw;height:6px}.gear-panel{right:12px;top:76px;width:178px;padding:10px;border-radius:15px}.gear-btn{padding:7px 1px;font-size:9px}.gear-btn span{font-size:12px}.gear-note{font-size:9px}
+ .steering{left:12px;bottom:86px;width:122px;height:122px}.mobile-controls{inset:auto 14px 14px;gap:6px}.drive-btn{width:62px;height:58px;border-radius:16px}.landmark{left:14px;bottom:222px;font-size:8px;padding:8px 10px}
+ .toast{top:178px;left:13px}.center-message{top:178px;left:13px}
+}
+@media(max-height:500px){
+ .topbar{top:8px}.progress{top:48px}.gear-panel{top:58px}.steering{left:12px;bottom:68px;width:100px;height:100px}.mobile-controls{bottom:8px}.drive-btn{width:56px;height:52px}.landmark{bottom:174px}
+}
+@media (orientation:landscape) and (max-height:500px) and (pointer:coarse){
+ .topbar{inset:8px 14px auto}.brand{padding:5px 8px 5px 5px}.brand-mark{width:32px;height:32px}.brand h1{font-size:14px}.stats{gap:5px}.stat{min-width:62px;padding:5px 8px}.stat strong{font-size:13px}
+ .progress{top:47px;width:24vw}.gear-panel{right:14px;top:57px;width:166px;padding:8px}.gear-note{display:none}.steering{left:12px;bottom:10px;width:98px;height:98px}.mobile-controls{right:12px;bottom:10px;gap:6px}.drive-btn{width:58px;height:52px}.landmark{left:14px;bottom:116px;font-size:8px}
+}
 </style>
 </head>
 <body>
